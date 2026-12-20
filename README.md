@@ -40,3 +40,14 @@ Do trọng số và bộ dữ liệu video vượt giới hạn đẩy trực ti
 1. Nhấp đúp `run_web.bat` )
 2. Mở trình duyệt tại `http://127.0.0.1:8000`.
 3. Nhấn **Chọn video** → **Bắt đầu phân tích**. Hệ thống tự động cắt viền logo/phụ đề (`crop_box`), áp dụng ngưỡng mô hình (`threshold` trong `model_config.json`), hiển thị thanh tiến trình `0% – 100%`, xuất video H.264 gắn cảnh báo, biểu đồ xác suất và bảng mốc thời gian sự kiện.
+
+
+## 5. Chạy bản demo trực tiếp trên IDE (CLI)
+
+Đổi biến `video_path` trong `1.py` thành đường dẫn video cần kiểm tra rồi chạy:
+
+```bash
+venv\Scripts\python.exe 1.py
+```
+
+Kết quả sẽ được xuất thành tệp `*_demo.mp4`.
