@@ -13,7 +13,7 @@ violence_detector_bundle/
 ├── src/                    # Mã nguồn AnomalyCLIP (commit 4ab074c7)
 ├── weights/
 │   ├── anomalyclip_labels.csv
-│   └── fold0.pt ... fold4.pt   # Tải riêng từ GitHub Releases / Google Drive
+│   └── fold0.pt ... fold4.pt   # Tải riêng từ GitHub Releases
 ├── model_config.json       # Cấu hình suy luận (threshold, crop_box, tta_offsets...)
 ├── labels.csv              # Metadata 600 video của bộ dữ liệu dataset_500
 ├── requirements.txt        # Danh sách thư viện Python
@@ -40,13 +40,3 @@ Do trọng số và bộ dữ liệu video vượt giới hạn đẩy trực ti
 1. Nhấp đúp `run_web.bat` )
 2. Mở trình duyệt tại `http://127.0.0.1:8000`.
 3. Nhấn **Chọn video** → **Bắt đầu phân tích**. Hệ thống tự động cắt viền logo/phụ đề (`crop_box`), áp dụng ngưỡng mô hình (`threshold` trong `model_config.json`), hiển thị thanh tiến trình `0% – 100%`, xuất video H.264 gắn cảnh báo, biểu đồ xác suất và bảng mốc thời gian sự kiện.
-
-## 5. Chạy bản dòng lệnh (CLI)
-
-Đổi biến `video_path` trong `1.py` thành đường dẫn video cần kiểm tra rồi chạy:
-
-```bash
-venv\Scripts\python.exe 1.py
-```
-
-Kết quả sẽ được xuất thành tệp `*_demo.mp4`.
