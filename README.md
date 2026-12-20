@@ -37,9 +37,8 @@ Do trọng số và bộ dữ liệu video vượt giới hạn đẩy trực ti
 
 ## 4. Chạy Website Demo
 
-1. Nhấp đúp `run_web.bat` (hoặc chạy lệnh):
+1. Nhấp đúp `run_web.bat` )
    ```bash
-   venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
    ```
 2. Mở trình duyệt tại `http://127.0.0.1:8000`.
 3. Nhấn **Chọn video** → **Bắt đầu phân tích**. Hệ thống tự động cắt viền logo/phụ đề (`crop_box`), áp dụng ngưỡng mô hình (`threshold` trong `model_config.json`), hiển thị thanh tiến trình `0% – 100%`, xuất video H.264 gắn cảnh báo, biểu đồ xác suất và bảng mốc thời gian sự kiện.
