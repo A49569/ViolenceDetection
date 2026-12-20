@@ -1,0 +1,31 @@
+{
+  "arch": "ViT-B/16",
+  "n_ctx": 8,
+  "emb_size": 256,
+  "depth": 2,
+  "heads": 8,
+  "feature_fps": 4.0,
+  "preproc": "crop",
+  "num_segments": 8,
+  "seg_length": 16,
+  "video_score_k": 1,
+  "video_score_win": 8,
+  "tta_offsets": [
+    0,
+    8
+  ],
+  "threshold": 0.7,
+  "crop_box": [
+    0.12,
+    0.8,
+    0.0,
+    0.85
+  ],
+  "ckpts": [
+    "fold0.pt",
+    "fold1.pt",
+    "fold2.pt",
+    "fold3.pt",
+    "fold4.pt"
+  ]
+}

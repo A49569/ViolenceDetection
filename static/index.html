@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Nhận Diện Bạo Lực Học Đường - AnomalyCLIP</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px 48px; }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { margin-bottom: 20px; }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 18px;
+    }
+    button.secondary {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .file-status { font-size: 14px; color: var(--muted); flex: 1; min-width: 180px; word-break: break-all; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ctrl-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    input[type="number"] {
+      width: 82px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text);
+    }
+    button.primary {
+      background: var(--accent); color: #082f49; border: 0; border-radius: 8px;
+      padding: 10px 20px; font-weight: 700; font-size: 14px; cursor: pointer; margin-left: auto;
+    }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .progress-wrap { display: none; }
+    .progress-head { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+    .progress-track {
+      width: 100%; height: 14px; background: var(--bg); border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      transition: width .25s ease;
+    }
+    .result-wrap { display: none; }
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .stat .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat .val { font-size: 20px; font-weight: 700; }
+    .badge-fight { color: var(--danger); }
+    .badge-ok { color: var(--ok); }
+    video { width: 100%; max-height: 520px; border-radius: 10px; background: #000; }
+    .actions { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 18px; }
+    a.btn-dl {
+      color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--accent); padding: 6px 12px; border-radius: 8px;
+    }
+    canvas { width: 100%; height: 220px; background: #0b1220; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .err-msg { color: var(--danger); margin-top: 10px; font-size: 14px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Demo Nhận Diện Bạo Lực Học Đường (AnomalyCLIP)</h1>
+      <p id="sysInfo">Đang tải cấu hình mô hình...</p>
+    </header>
+
+    <section class="card">
+      <input type="file" id="videoInput" accept="video/*" hidden />
+      <div class="controls">
+        <button type="button" class="secondary" id="btnPick">Chọn video</button>
+        <span class="file-status" id="fileNameText">Chưa chọn video (.mp4, .avi, .mov, .mkv, .webm)</span>
+        <button class="primary" id="btnStart" disabled>Bắt đầu phân tích</button>
+      </div>
+      <div class="err-msg" id="errBox"></div>
+    </section>
+
+    <section class="card progress-wrap" id="progressCard">
+      <div class="progress-head">
+        <span id="stageText">Đang chuẩn bị...</span>
+        <strong id="pctText">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="pctBar"></div>
+      </div>
+    </section>
+
+    <section class="card result-wrap" id="resultCard">
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="lbl">Kết luận</div>
+          <div class="val" id="resLabel">-</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Video Score</div>
+          <div class="val" id="resScore">-</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Ngưỡng áp dụng</div>
+          <div class="val" id="resThr">-</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Thời lượng video</div>
+          <div class="val" id="resDur">-</div>
+        </div>
+      </div>
+
+      <video id="outVideo" controls></video>
+      <div class="actions">
+        <span style="font-size:13px;color:var(--muted);">Video đầu ra đã gắn thanh điểm và viền cảnh báo từng khung hình</span>
+        <a id="btnDownload" class="btn-dl" href="#" download>Tải video kết quả (.mp4)</a>
+      </div>
+
+      <h3 style="margin:8px 0;font-size:15px;">Biểu đồ điểm xác suất theo thời gian</h3>
+      <canvas id="scoreChart" width="900" height="220"></canvas>
+
+      <h3 style="margin:18px 0 6px;font-size:15px;">Các khoảng thời gian phát hiện bạo lực</h3>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Bắt đầu (giây)</th><th>Kết thúc (giây)</th><th>Thời lượng (giây)</th></tr>
+        </thead>
+        <tbody id="eventsBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById("videoInput");
+    const btnPick = document.getElementById("btnPick");
+    const fileNameText = document.getElementById("fileNameText");
+    const btnStart = document.getElementById("btnStart");
+    btnPick.addEventListener("click", () => videoInput.click());
+    const errBox = document.getElementById("errBox");
+    const progressCard = document.getElementById("progressCard");
+    const stageText = document.getElementById("stageText");
+    const pctText = document.getElementById("pctText");
+    const pctBar = document.getElementById("pctBar");
+    const resultCard = document.getElementById("resultCard");
+
+    fetch("/api/config").then(r => r.json()).then(c => {
+      document.getElementById("sysInfo").textContent =
+        `Thiết bị: ${c.device.toUpperCase()} | Số model ensemble: ${c.n_models} | Ngưỡng mô hình: ${Number(c.default_threshold).toFixed(2)}`;
+    });
+
+    videoInput.addEventListener("change", () => {
+      const f = videoInput.files[0];
+      if (f) {
+        fileNameText.textContent = `${f.name} (${(f.size / (1024 * 1024)).toFixed(2)} MB)`;
+        btnStart.disabled = false;
+      }
+    });
+
+    btnStart.addEventListener("click", async () => {
+      const f = videoInput.files[0];
+      if (!f) return;
+      errBox.style.display = "none";
+      resultCard.style.display = "none";
+      progressCard.style.display = "block";
+      pctBar.style.width = "1%";
+      pctText.textContent = "1%";
+      stageText.textContent = "Đang tải video lên máy chủ...";
+      btnStart.disabled = true;
+
+      const fd = new FormData();
+      fd.append("file", f);
+
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi tải video.");
+        pollJob(data.job_id);
+      } catch (e) {
+        showError(e.message);
+      }
+    });
+
+    async function pollJob(jobId) {
+      try {
+        const res = await fetch(`/api/status/${jobId}`);
+        const job = await res.json();
+        if (!res.ok) throw new Error(job.detail || "Lỗi kiểm tra tiến độ.");
+
+        pctBar.style.width = `${job.progress}%`;
+        pctText.textContent = `${job.progress}%`;
+        stageText.textContent = job.stage;
+
+        if (job.status === "done") {
+          btnStart.disabled = false;
+          renderResult(job.result);
+        } else if (job.status === "error") {
+          showError(job.error || "Xử lý video thất bại.");
+        } else {
+          setTimeout(() => pollJob(jobId), 450);
+        }
+      } catch (e) {
+        showError(e.message);
+      }
+    }
+
+    function showError(msg) {
+      btnStart.disabled = false;
+      errBox.textContent = "Lỗi: " + msg;
+      errBox.style.display = "block";
+    }
+
+    function renderResult(r) {
+      resultCard.style.display = "block";
+      const lbl = document.getElementById("resLabel");
+      lbl.textContent = r.is_fight ? "FIGHT (Bạo lực)" : "NON-FIGHT";
+      lbl.className = "val " + (r.is_fight ? "badge-fight" : "badge-ok");
+      document.getElementById("resScore").textContent = r.video_score.toFixed(3);
+      document.getElementById("resThr").textContent = r.threshold.toFixed(2);
+      document.getElementById("resDur").textContent = r.duration_s + " s";
+
+      const vid = document.getElementById("outVideo");
+      const url = r.video_url + "?t=" + Date.now();
+      vid.src = url;
+      document.getElementById("btnDownload").href = r.video_url;
+
+      const tbody = document.getElementById("eventsBody");
+      tbody.innerHTML = "";
+      if (!r.events.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Không phát hiện đoạn nào vượt ngưỡng ${r.threshold.toFixed(2)}.</td></tr>`;
+      } else {
+        r.events.forEach((ev, idx) => {
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td>${ev.start_seconds}</td><td>${ev.end_seconds}</td><td>${ev.duration_seconds}</td></tr>`;
+        });
+      }
+      drawChart(r.times, r.raw_scores, r.smooth_scores, r.threshold);
+    }
+
+    function drawChart(times, raw, smooth, thr) {
+      const c = document.getElementById("scoreChart");
+      const ctx = c.getContext("2d");
+      const W = c.width, H = c.height, pad = 34;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px system-ui";
+      for (let v = 0; v <= 1.001; v += 0.2) {
+        const y = H - pad - v * (H - 2 * pad);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - 12, y); ctx.stroke();
+        ctx.fillText(v.toFixed(1), 6, y + 4);
+      }
+      const maxT = Math.max(times[times.length - 1] || 1, 0.1);
+      const xOf = t => pad + (t / maxT) * (W - pad - 12);
+      const yOf = s => H - pad - s * (H - 2 * pad);
+
+      // Threshold line
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pad, yOf(thr)); ctx.lineTo(W - 12, yOf(thr)); ctx.stroke();
+      ctx.restore();
+
+      // Raw line
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      times.forEach((t, i) => i === 0 ? ctx.moveTo(xOf(t), yOf(raw[i])) : ctx.lineTo(xOf(t), yOf(raw[i])));
+      ctx.stroke();
+
+      // Smoothed line
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      times.forEach((t, i) => i === 0 ? ctx.moveTo(xOf(t), yOf(smooth[i])) : ctx.lineTo(xOf(t), yOf(smooth[i])));
+      ctx.stroke();
+    }
+  </script>
+</body>
+</html>
