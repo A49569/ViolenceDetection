@@ -33,11 +33,11 @@ pip install -r requirements.txt
 Do trọng số và bộ dữ liệu video vượt giới hạn đẩy trực tiếp lên GitHub:
 
 - **Trọng số mô hình (`fold0.pt` – `fold4.pt`, ~77.89 MB/tệp, tổng ~389.46 MB):** Tải từ mục **GitHub Releases** (hoặc Google Drive) và đặt vào thư mục `weights/`.
-- **Bộ dữ liệu `dataset_500` (600 video: 300 Fight / 300 Non-Fight, ~6.1 GB):** Metadata đã có sẵn trong `labels.csv`; video gốc lưu tại "https://drive.google.com/drive/folders/1ntTRbaN5UCe0YoKIdjwn6aDeUtF_VqRR?usp=sharing".
+- **Bộ dữ liệu `dataset` (600 video: 300 Fight / 300 Non-Fight, ~6.1 GB):** Metadata đã có sẵn trong `labels.csv`; video gốc lưu tại https://drive.google.com/drive/folders/1ntTRbaN5UCe0YoKIdjwn6aDeUtF_VqRR?usp=sharing.
 
 ## 4. Chạy Website Demo
 
-1. Nhấp đúp `run_web.bat` )
+1. Nhấp đúp ( `run_web.bat` )
 2. Mở trình duyệt tại `http://127.0.0.1:8000`.
 3. Nhấn **Chọn video** → **Bắt đầu phân tích**. Hệ thống tự động cắt viền logo/phụ đề (`crop_box`), áp dụng ngưỡng mô hình (`threshold` trong `model_config.json`), hiển thị thanh tiến trình `0% – 100%`, xuất video H.264 gắn cảnh báo, biểu đồ xác suất và bảng mốc thời gian sự kiện.
 
